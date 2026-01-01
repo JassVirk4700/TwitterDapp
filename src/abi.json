@@ -172,8 +172,8 @@
         "type": "function"
     },
     {
-        "inputs": [],
         "name": "owner",
+        "inputs": [],
         "outputs": [
             {
                 "internalType": "address",

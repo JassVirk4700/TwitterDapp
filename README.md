@@ -24,7 +24,7 @@ The backend is a deployed Ethereum smart contract, and the frontend is built usi
 - CSS
 - JavaScript
 - Parcel (bundler)
-- Ethers.js
+- Web3.js
 
 **Backend**
 - Solidity Smart Contract
