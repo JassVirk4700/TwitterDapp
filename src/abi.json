@@ -2,6 +2,17 @@
     {
         "inputs": [
             {
+                "internalType": "address",
+                "name": "_profileContract",
+                "type": "address"
+            }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "constructor"
+    },
+    {
+        "inputs": [
+            {
                 "internalType": "uint16",
                 "name": "newTweetLength",
                 "type": "uint16"
@@ -42,11 +53,6 @@
         "outputs": [],
         "stateMutability": "nonpayable",
         "type": "function"
-    },
-    {
-        "inputs": [],
-        "stateMutability": "nonpayable",
-        "type": "constructor"
     },
     {
         "inputs": [
@@ -115,8 +121,13 @@
     {
         "inputs": [
             {
+                "internalType": "address",
+                "name": "owner",
+                "type": "address"
+            },
+            {
                 "internalType": "uint256",
-                "name": "_i",
+                "name": "index",
                 "type": "uint256"
             }
         ],
@@ -159,6 +170,71 @@
         "type": "function"
     },
     {
+        "inputs": [
+            {
+                "internalType": "uint256",
+                "name": "_i",
+                "type": "uint256"
+            }
+        ],
+        "name": "getMyTweet",
+        "outputs": [
+            {
+                "components": [
+                    {
+                        "internalType": "uint256",
+                        "name": "id",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "address",
+                        "name": "author",
+                        "type": "address"
+                    },
+                    {
+                        "internalType": "string",
+                        "name": "content",
+                        "type": "string"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "timestamp",
+                        "type": "uint256"
+                    },
+                    {
+                        "internalType": "uint256",
+                        "name": "likes",
+                        "type": "uint256"
+                    }
+                ],
+                "internalType": "struct Twitter.Tweet",
+                "name": "",
+                "type": "tuple"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [
+            {
+                "internalType": "address",
+                "name": "author",
+                "type": "address"
+            }
+        ],
+        "name": "getTotalLikes",
+        "outputs": [
+            {
+                "internalType": "uint256",
+                "name": "",
+                "type": "uint256"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
         "inputs": [],
         "name": "MAX_TWEET_LENGTH",
         "outputs": [
@@ -172,8 +248,21 @@
         "type": "function"
     },
     {
-        "name": "owner",
         "inputs": [],
+        "name": "owner",
+        "outputs": [
+            {
+                "internalType": "address",
+                "name": "",
+                "type": "address"
+            }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+    },
+    {
+        "inputs": [],
+        "name": "profileContract",
         "outputs": [
             {
                 "internalType": "address",
@@ -188,44 +277,13 @@
         "inputs": [
             {
                 "internalType": "address",
-                "name": "",
+                "name": "_profileContract",
                 "type": "address"
-            },
-            {
-                "internalType": "uint256",
-                "name": "",
-                "type": "uint256"
             }
         ],
-        "name": "tweets",
-        "outputs": [
-            {
-                "internalType": "uint256",
-                "name": "id",
-                "type": "uint256"
-            },
-            {
-                "internalType": "address",
-                "name": "author",
-                "type": "address"
-            },
-            {
-                "internalType": "string",
-                "name": "content",
-                "type": "string"
-            },
-            {
-                "internalType": "uint256",
-                "name": "timestamp",
-                "type": "uint256"
-            },
-            {
-                "internalType": "uint256",
-                "name": "likes",
-                "type": "uint256"
-            }
-        ],
-        "stateMutability": "view",
+        "name": "setProfileContract",
+        "outputs": [],
+        "stateMutability": "nonpayable",
         "type": "function"
     }
 ]

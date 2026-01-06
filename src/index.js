@@ -1,30 +1,30 @@
 import contractABI from "./abi.json";
 
-const contractAddress = "0x431cA4665129325f88A01243b57b69CD7864E458";
+const contractAddress = "0x53799Fd6997ac709BDA34F02cA51953EC104B876";
 
 let web3 = new Web3(window.ethereum);
 let contract = new web3.eth.Contract(contractABI, contractAddress);
 
 async function connectWallet() {
-    if (window.ethereum) {
-        const accounts = await window.ethereum
-            .request({ method: "eth_requestAccounts" })
-            .catch((err) => {
-                if (err.code === 4001) {
-                    console.log("Please connect to MetaMask.");
-                } else {
-                    console.error(err);
-                }
-            });
-        setConnected(accounts[0]);
-        if (accounts[0]) {
-            console.log("We have an account");
-        }
-    } else {
+    if (!window.ethereum) {
         console.error("No web3 provider detected");
         document.getElementById("connectMessage").innerText =
             "No web3 provider detected. Please install MetaMask.";
+        return;
     }
+
+    const accounts = await window.ethereum
+        .request({ method: "eth_requestAccounts" })
+        .catch((err) => {
+            if (err.code === 4001) {
+                console.log("Please connect to MetaMask.");
+            } else {
+                console.error(err);
+            }
+        });
+
+    if (!accounts || !accounts[0]) return;
+    setConnected(accounts[0]);
 }
 
 async function createTweet(content) {
@@ -33,7 +33,18 @@ async function createTweet(content) {
         await contract.methods.createTweet(content).send({ from: accounts[0] });
         displayTweets(accounts[0]);
     } catch (error) {
-        console.error("User rejected request:", error);
+        console.error("Create tweet error:", error);
+        // Check for registration problem and show helpful message
+        try {
+            const profileAddr = await contract.methods.profileContract().call();
+            document.getElementById("connectMessage").style.display = "block";
+            document.getElementById("connectMessage").innerText =
+                `Action failed. Make sure you registered a profile (Profile contract: ${profileAddr}).`;
+        } catch (e) {
+            document.getElementById("connectMessage").style.display = "block";
+            document.getElementById("connectMessage").innerText =
+                `Action failed: ${error.message || error}`;
+        }
     }
 }
 
@@ -41,7 +52,6 @@ async function displayTweets(userAddress) {
     const tweetsContainer = document.getElementById("tweetsContainer");
     tweetsContainer.innerHTML = "";
     const tempTweets = await contract.methods.getAllTweets(userAddress).call();
-    // we do this so we can sort the tweets  by timestamp
     const tweets = [...tempTweets];
     tweets.sort((a, b) => b.timestamp - a.timestamp);
     for (let i = 0; i < tweets.length; i++) {
@@ -89,13 +99,17 @@ function addLikeButtonListener(likeButton, address, id, author) {
     likeButton.addEventListener("click", async (e) => {
         e.preventDefault();
 
-        e.currentTarget.innerHTML = '<div class="spinner"></div>';
-        e.currentTarget.disabled = true;
+        const orig = likeButton.innerHTML;
+        likeButton.innerHTML = '<div class="spinner"></div>';
+        likeButton.disabled = true;
         try {
             await likeTweet(author, id);
-            displayTweets(address);
+            await displayTweets(address);
         } catch (error) {
             console.error("Error liking tweet:", error);
+        } finally {
+            likeButton.disabled = false;
+            likeButton.innerHTML = orig;
         }
     });
 }
@@ -110,6 +124,7 @@ async function likeTweet(author, id) {
         await contract.methods.likeTweet(author, id).send({ from: accounts[0] });
     } catch (error) {
         console.error("User rejected request:", error);
+        throw error;
     }
 }
 
@@ -129,6 +144,7 @@ document.getElementById("tweetForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const content = document.getElementById("tweetContent").value;
     const tweetSubmitButton = document.getElementById("tweetSubmitBtn");
+    const orig = tweetSubmitButton.innerHTML;
     tweetSubmitButton.innerHTML = '<div class="spinner"></div>';
     tweetSubmitButton.disabled = true;
     try {
@@ -136,8 +152,7 @@ document.getElementById("tweetForm").addEventListener("submit", async (e) => {
     } catch (error) {
         console.error("Error sending tweet:", error);
     } finally {
-        // Restore the original button text
-        tweetSubmitButton.innerHTML = "Tweet";
+        tweetSubmitButton.innerHTML = orig;
         tweetSubmitButton.disabled = false;
     }
 });
